@@ -105,8 +105,8 @@ jobs:
     secrets: inherit
 
   commit-state:
-    needs: [detect, build-rpm]
-    if: ${{ always() && needs.detect.outputs.state_changed == 'true' && needs.build-rpm.result == 'success' }}
+    needs: [build-rpm]
+    if: ${{ always() && needs.build-rpm.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
