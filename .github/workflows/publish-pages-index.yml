@@ -7,7 +7,7 @@ on:
   workflow_call:
   push:
     branches:
-      - oss-build
+      - master
     paths:
       - README.md
       - .github/workflows/publish-pages-index.yml
@@ -19,8 +19,8 @@ jobs:
   publish-index:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout main
-        uses: actions/checkout@v7
+      - name: Checkout master
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
 
