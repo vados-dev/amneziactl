@@ -93,13 +93,13 @@ clean:
 
 install: wg
 	@install -v -d "$(DESTDIR)$(BINDIR)" && install -v -m 0755 wg "$(DESTDIR)$(BINDIR)/awgcmd"
-	@install -v -d "$(DESTDIR)$(MANDIR)/man8" && install -v -m 0644 man/wg.8 "$(DESTDIR)$(MANDIR)/man8/awgcmd.8"
+	@install -v -d "$(DESTDIR)$(MANDIR)/man8" && install -v -m 0644 man/awgcmd.8 "$(DESTDIR)$(MANDIR)/man8/awgcmd.8"
 	@[ "$(WITH_BASHCOMPLETION)" = "yes" ] || exit 0; \
 	install -v -d "$(DESTDIR)$(BASHCOMPDIR)" && install -v -m 0644 completion/awgcmd.bash-completion "$(DESTDIR)$(BASHCOMPDIR)/awgcmd"
 	@[ "$(WITH_WGQUICK)" = "yes" ] || exit 0; \
-	install -v -m 0755 wg-quick/$(PLATFORM).awgctl "$(DESTDIR)$(BINDIR)/awgctl" && install -v -m 0700 -d "$(DESTDIR)$(SYSCONFDIR)/amnezia/amneziawg"
+	install -v -m 0755 awgctl/$(PLATFORM).bash "$(DESTDIR)$(BINDIR)/awgctl" && install -v -m 0700 -d "$(DESTDIR)$(SYSCONFDIR)/amnezia/amneziawg"
 	@[ "$(WITH_WGQUICK)" = "yes" ] || exit 0; \
-	install -v -m 0644 man/wg-quick.8 "$(DESTDIR)$(MANDIR)/man8/awgcmd.8"
+	install -v -m 0644 man/awgcmd.8 "$(DESTDIR)$(MANDIR)/man8/awgcmd.8"
 	@[ "$(WITH_WGQUICK)" = "yes" -a "$(WITH_BASHCOMPLETION)" = "yes" ] || exit 0; \
 	install -v -m 0644 completion/awgctl.bash-completion "$(DESTDIR)$(BASHCOMPDIR)/awgctl"
 	@[ "$(WITH_WGQUICK)" = "yes" -a "$(WITH_SYSTEMDUNITS)" = "yes" ] || exit 0; \

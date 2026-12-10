@@ -2,7 +2,7 @@ Name:           amneziactl
 Version:        3.1.20261210
 Release:        1%{?dist}
 Summary:        AmneziaWG userspace tools (awgctl, awgcmd)
-License:        GPLv2
+License:        MIT
 URL:            https://github.com/vados-dev/amneziactl
 Source0:        %{name}-%{version}.tar.gz
 
@@ -36,9 +36,9 @@ to coexist with distribution AmneziaWG/WireGuard packages.
 
 # --- переименование в awgctl* ---
 mv %{buildroot}%{_bindir}/wg          %{buildroot}%{_bindir}/awgcmd
-mv %{buildroot}%{_bindir}/wg-quick    %{buildroot}%{_bindir}/awgctl
-mv %{buildroot}%{_mandir}/man8/wg.8       %{buildroot}%{_mandir}/man8/awgcmd.8
-mv %{buildroot}%{_mandir}/man8/wg-quick.8 %{buildroot}%{_mandir}/man8/awgctl.8
+mv %{buildroot}%{_bindir}/awgctl      %{buildroot}%{_bindir}/awgctl
+mv %{buildroot}%{_mandir}/man8/awgcmd.8  %{buildroot}%{_mandir}/man8/awgcmd.8
+mv %{buildroot}%{_mandir}/man8/awgctl.8  %{buildroot}%{_mandir}/man8/awgctl.8
 
 cat > %{buildroot}%{_bindir}/awgcmd <<'EOF'
 #!/bin/sh
@@ -103,5 +103,5 @@ mkdir -p %{buildroot}%{_sysconfdir}/amnezia/amneziawg
 %{_mandir}/man8/awgctl.8*
 
 %changelog
-* Thu Dec 03 2026 local build <local@localhost> - 3.1.20260812-1
-- Initial RPM packaging of amneziawg-tools-vds (awg31, awg31-quick)
+* Thu Dec 10 2026 local build <local@localhost> - 3.1.20261210
+- Initial RPM packaging of amneziactl (awgcmd, awgctl)

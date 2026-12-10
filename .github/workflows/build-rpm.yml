@@ -13,17 +13,27 @@ permissions:
   contents: write
 
 jobs:
+  build-ci-images:
+    uses: ./.github/workflows/auto-ci-images.yml
+    with:
+      base_image: ${{ inputs.build_os == 'centos-10' && 'quay.io/centos/centos:stream10' || (inputs.build_os == 'almalinux-10' && 'quay.io/almalinuxorg/almalinux:10' || 'all') }}
+    permissions:
+      contents: read
+      packages: write
+
   build-rpm:
+    needs:
+      - build-ci-images
     name: Build RPM (CentOS 10)
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/vados-dev/build-images/amneziawg-kernel-centos10:latest
+      image: tmp-centos10
     steps:
-      - name: Install toolchain
-        run: |
-          dnf -y install git rpm-build gcc make libmnl-devel || \
-          dnf -y install git rpm-build gcc make libmnl-devel --enablerepo=crb
-          dnf -y update
+#      - name: Install toolchain
+#        run: |
+#          dnf -y install git rpm-build gcc make libmnl-devel || \
+#          dnf -y install git rpm-build gcc make libmnl-devel --enablerepo=crb
+#          dnf -y update
 
       - name: Checkout
         uses: actions/checkout@v6

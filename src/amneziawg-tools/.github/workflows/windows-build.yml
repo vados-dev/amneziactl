@@ -1,13 +1,6 @@
 name: Windows
 
-on:
-#  push:
-#    tags: ['v*']
-  workflow_dispatch:
-    inputs:
-      version:
-        description: 'Version override (e.g. 3.1.20260812), optional'
-        required: false
+on: [push]
 
 jobs:
   Build-for-Windows:
