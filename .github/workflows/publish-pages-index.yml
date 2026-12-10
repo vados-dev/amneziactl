@@ -5,14 +5,14 @@ permissions:
 
 on:
   workflow_call:
-  push:
-    branches:
-      - master
-    paths:
-      - README.md
-      - .github/workflows/publish-pages-index.yml
-      - .github/pages/site.json
-      - src/*
+#  push:
+#    branches:
+#      - master
+#    paths:
+#      - README.md
+#      - .github/workflows/publish-pages-index.yml
+#      - .github/pages/site.json
+#      - src/*
   workflow_dispatch:
 
 jobs:
