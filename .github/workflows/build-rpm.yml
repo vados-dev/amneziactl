@@ -53,7 +53,7 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
           mkdir -p ~/rpmbuild/SOURCES ~/rpmbuild/SPECS
           git archive --prefix="amneziactl-${{ steps.ver.outputs.version }}/" HEAD \
-            | gzip > ~/rpmbuild/SOURCES/amneziawg-tools-vds-${{ steps.ver.outputs.version }}.tar.gz
+            | gzip > ~/rpmbuild/SOURCES/amneziactl-${{ steps.ver.outputs.version }}.tar.gz
           cp amneziactl.spec ~/rpmbuild/SPECS/
 
       - name: Build RPM
@@ -73,27 +73,50 @@ jobs:
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: amneziawg-tools-vds-centos10
+          name: amneziactl-centos10
           path: out/
 
-  release:
-    name: Attach RPMs to tag
-    needs: build-rpm
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - name: Download artifacts
-        uses: actions/download-artifact@v7
-        with:
-          name: amneziawg-tools-vds-centos10
-          path: out
+#  release:
+#    name: Attach RPMs to tag
+#    needs: build-rpm
+#    if: startsWith(github.ref, 'refs/tags/')
+#    runs-on: ubuntu-latest
+#    permissions:
+#      contents: write
+#    steps:
+#      - name: Download artifacts
+#        uses: actions/download-artifact@v7
+#        with:
+#          name: amneziawg-tools-vds-centos10
+#          path: out
+#
+#      - name: Attach files
+#        uses: softprops/action-gh-release@v3
+#        with:
+#          files: |
+#            out/*.rpm
+#            out/*.tar.gz
+#          make_latest: false
 
-      - name: Attach files
-        uses: softprops/action-gh-release@v3
+  publish-pages-index:
+    if: ${{ inputs.publish_dnf_repo }}
+    needs: build-rpm
+    uses: ./.github/workflows/publish-pages-index.yml
+    secrets: inherit
+
+  commit-state:
+    needs: [detect, build-rpm]
+    if: ${{ always() && needs.detect.outputs.state_changed == 'true' && needs.build-rpm.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v4
         with:
-          files: |
-            out/*.rpm
-            out/*.tar.gz
-          make_latest: false
+          name: version-state
+          path: .github/version-state
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/version-state/
+          git diff --cached --quiet || git commit -m "ci: update tools version state"
+          git push
