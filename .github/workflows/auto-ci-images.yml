@@ -35,9 +35,9 @@ on:
         default: "linux/amd64"
         type: string
       image_name:
-        description: "Build image name; names with tmp-* prefix are never pushed"
-        required: true
-        default: "tmp-centos10"
+        description: "Override image name (single build only)"
+        required: false
+        default: ""
         type: string
       delete_tags:
         description: "Delete mode: space/comma separated tags"
@@ -61,11 +61,6 @@ on:
       build_platforms:
         required: false
         default: "linux/amd64"
-        type: string
-      image_name:
-        description: "Build image name; names with tmp-* prefix are never pushed"
-        required: true
-        default: "tmp-centos10"
         type: string
 
 jobs:

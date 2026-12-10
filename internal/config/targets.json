@@ -1,0 +1,25 @@
+{
+  "amneziawg-tools_repo": "https://github.com/amnezia-vpn/amneziawg-tools.git",
+  "targets": [
+    {
+      "id": "centos-10",
+      "enabled": true,
+      "container_image": "ghcr.io/vados-dev/amneziactl/centos-10:lts",
+      "package_format": "rpm",
+      "pkg_oss_make_dir": "rpm/SPECS",
+      "pkg_oss_make_target": "all",
+      "rpm_repo_os": "centos",
+      "rpm_repo_release": "10"
+    },
+    {
+      "id": "almalinux-10",
+      "enabled": true,
+      "container_image": "ghcr.io/vados-dev/amneziactl/almalinux-10:lts",
+      "package_format": "rpm",
+      "pkg_oss_make_dir": "rpm/SPECS",
+      "pkg_oss_make_target": "all",
+      "rpm_repo_os": "almalinux",
+      "rpm_repo_release": "10"
+    }
+  ]
+}
