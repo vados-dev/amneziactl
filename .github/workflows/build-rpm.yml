@@ -1,0 +1,98 @@
+name: Build RPM
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version override (e.g. 3.1.20260812), optional'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-rpm:
+    name: Build RPM (CentOS 10)
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/vados-dev/build-images/amneziawg-kernel-centos10:latest
+    steps:
+      - name: Install toolchain
+        run: |
+          dnf -y install git rpm-build gcc make libmnl-devel || \
+          dnf -y install git rpm-build gcc make libmnl-devel --enablerepo=crb
+
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Determine version
+        id: ver
+        run: |
+          if [ -n "$VERSION_OVERRIDE" ]; then
+            VERSION="$VERSION_OVERRIDE"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+        env:
+          VERSION_OVERRIDE: ${{ github.event.inputs.version }}
+
+      - name: Update version in spec
+        env:
+          NEW_VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          echo "version = '${NEW_VERSION}'"
+          sed -i "s|^Version:.*|Version: ${NEW_VERSION}|" amneziawg-tools-vds.spec
+          head -n 5 amneziawg-tools-vds.spec
+
+      - name: Make source tarball
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          mkdir -p ~/rpmbuild/SOURCES ~/rpmbuild/SPECS
+          git archive --prefix="amneziawg-tools-vds-${{ steps.ver.outputs.version }}/" HEAD \
+            | gzip > ~/rpmbuild/SOURCES/amneziawg-tools-vds-${{ steps.ver.outputs.version }}.tar.gz
+          cp amneziawg-tools-vds.spec ~/rpmbuild/SPECS/
+
+      - name: Build RPM
+        run: |
+          echo '%global debug_package %{nil}' >> ~/.rpmmacros
+          rpmbuild -ba --define 'debug_package %{nil}' \
+            ~/rpmbuild/SPECS/amneziawg-tools-vds.spec
+
+      - name: Collect artifacts
+        run: |
+          mkdir out
+          cp ~/rpmbuild/RPMS/x86_64/*.rpm out/
+          cp ~/rpmbuild/SRPMS/*.rpm out/
+          cp ~/rpmbuild/SOURCES/*.tar.gz out/
+          ls -la out/
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: amneziawg-tools-vds-centos10
+          path: out/
+
+  release:
+    name: Attach RPMs to tag
+    needs: build-rpm
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download artifacts
+        uses: actions/download-artifact@v7
+        with:
+          name: amneziawg-tools-vds-centos10
+          path: out
+
+      - name: Attach files
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            out/*.rpm
+            out/*.tar.gz
+          make_latest: false
