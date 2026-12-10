@@ -1,4 +1,4 @@
-name: Linux (Ubuntu, Alpine)
+name: Linux (Ubuntu, Alpine, Centos)
 
 on:
 #  push:
@@ -17,7 +17,7 @@ jobs:
       image: ubuntu:22.04
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
 
     - name: Build AmneziaWG tools
       run: |
@@ -26,13 +26,13 @@ jobs:
         cd src &&
         make &&
         mkdir build &&
-        cp wg ./build/awg &&
-        cp wg-quick/linux.bash ./build/awg-quick
+        cp wg ./build/awgcmd &&
+        cp wg-quick/awgctl ./build/awgctl
 
     - name: Upload artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
-        name: ubuntu-22.04-amneziawg-tools
+        name: ubuntu-22.04-amneziactl
         path: ./src/build
 
   Build-for-Alpine:
@@ -42,7 +42,7 @@ jobs:
       image: alpine:3.19
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
 
     - name: Build AmneziaWG tools
       run: |
@@ -50,13 +50,13 @@ jobs:
         cd src &&
         make &&
         mkdir build &&
-        cp wg ./build/awg &&
-        cp wg-quick/linux.bash ./build/awg-quick
+        cp wg ./build/awgcmd &&
+        cp wg-quick/awgctl ./build/awgctl
 
     - name: Upload artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v6
       with:
-        name: alpine-3.19-amneziawg-tools
+        name: alpine-3.19-amneziactl
         path: ./src/build
 
   GitHub-Release:
@@ -73,19 +73,19 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/')
     steps:
       - name: Download artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v6
 
       - name: Calculate checksums
-        run: for file in $(find ./${{ matrix.os }}-${{ matrix.release }}-amneziawg-tools/ -type f); do openssl dgst -sha256 -r "$file" | awk '{print $1}' > "${file}.sha256"; done
-        
+        run: for file in $(find ./${{ matrix.os }}-${{ matrix.release }}-amneziactl/ -type f); do openssl dgst -sha256 -r "$file" | awk '{print $1}' > "${file}.sha256"; done
+
       - name: Zip files
-        run: zip -r ${{ matrix.os }}-${{ matrix.release }}-amneziawg-tools.zip ${{ matrix.os }}-${{ matrix.release }}-amneziawg-tools
+        run: zip -r ${{ matrix.os }}-${{ matrix.release }}-amneziactl.zip ${{ matrix.os }}-${{ matrix.release }}-amneziactl
 
       - name: Upload binaries to Release
-        uses: svenstaro/upload-release-action@v2
+        uses: svenstaro/upload-release-action@v3
         with:
           repo_token: ${{ secrets.GITHUB_TOKEN }}
-          file: ./${{ matrix.os }}-${{ matrix.release }}-amneziawg-tools.zip
+          file: ./${{ matrix.os }}-${{ matrix.release }}-amneziactl.zip
           tag: ${{ github.ref }}
           release_name: ${{ github.ref_name }}
           overwrite: true

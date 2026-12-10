@@ -129,8 +129,8 @@ jobs:
         working-directory: src/src
         run: |
           mkdir staging
-          cp wg staging/awg
-          cp wg-quick/linux.bash staging/awg-quick
+          cp wg staging/awgcmd
+          cp wg-quick/awgctl staging/awgctl
 
           ARCHIVE="${{ matrix.artifact_name }}.tar.gz"
           tar -czf "$ARCHIVE" -C staging .
@@ -181,7 +181,7 @@ jobs:
         run: |
           mkdir staging
           cp wg staging/awg
-          cp wg-quick/linux.bash staging/awg-quick
+          cp wg-quick/awgctl staging/awgctl
 
           tar -czf linux-ubuntu-arm64.tar.gz -C staging .
           ls -lh linux-ubuntu-arm64.tar.gz
